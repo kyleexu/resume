@@ -1,0 +1,150 @@
+%!TEX program = xelatex
+\documentclass[10pt,a4paper]{article}
+
+% 基础包
+\usepackage[left=1.0cm, right=1.0cm, top=0.8cm, bottom=0.8cm]{geometry}
+\usepackage{xeCJK}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+% 中文字体
+\setCJKmainfont{PingFang SC}
+
+% 颜色定义
+\definecolor{titlecolor}{RGB}{0, 102, 204}
+\definecolor{sectioncolor}{RGB}{51, 51, 51}
+
+% 超链接设置
+\hypersetup{
+    colorlinks=true,
+    linkcolor=titlecolor,
+    urlcolor=titlecolor,
+    pdfauthor={胡程艺},
+    pdftitle={胡程艺 - 简历}
+}
+
+% 段落设置
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlength{\lineskip}{0pt}
+\setlength{\baselineskip}{10pt}
+\pagestyle{empty}
+
+% 自定义命令
+\newcommand{\name}[1]{
+    \begin{center}
+        {\LARGE\bfseries\color{titlecolor} #1}
+    \end{center}
+    \vspace{2pt}
+}
+
+\newcommand{\contactinfo}[4]{
+    \begin{center}
+        {\small #1 \quad | \quad #2 \quad | \quad #3 \quad | \quad #4}
+    \end{center}
+    \vspace{3pt}
+}
+
+\newcommand{\sectiontitle}[1]{
+    \vspace{5pt}
+    {\large\bfseries\color{sectioncolor} #1}
+    \vspace{1pt}
+    \hrule height 0.8pt
+    \vspace{5pt}
+}
+
+\newcommand{\jobentry}[5]{
+    \vspace{5pt}
+    \textbf{#1} \hfill #2 \hfill \textit{#3}\\
+    #5
+    \vspace{2pt}
+}
+
+\newcommand{\projectentry}[3]{
+    \vspace{5pt}
+    {\large\textbf{#1}}
+    \vspace{2pt}
+    {\small\textit{#2}}
+    \vspace{2pt}
+    #3
+    \vspace{5pt}
+}
+
+\begin{document}
+
+% 姓名
+\name{胡程艺}
+
+% 联系方式
+\contactinfo{
+    \href{mailto:stillnotcybb@163.com}{stillnotcybb@163.com}
+}{
+    +86 18971669622
+}{
+    北京
+}{
+    产品与数据运营（约 5 年工作经验）
+}
+
+% 教育经历
+\sectiontitle{教育经历}
+
+\textbf{湖北科技学院} \hfill \textit{2016.09 - 2020.06}\\
+视觉传达 本科
+
+% 工作经历
+\sectiontitle{工作经历}
+
+\jobentry{G-STEPS · 数据分析组}{策略运营}{2024.04 - 2024.12}{北京}{
+会员与门店侧数据分析与策略支持，续费与课消相关指标建设。
+}
+
+\jobentry{美团 · 酒店住宿事业部}{产品运营}{2023.06 - 2024.04}{北京}{
+两湖地区酒店 BD 与销售数据处理、定时任务与看板建设。
+}
+
+\jobentry{美团 · 平台（欧美计划）}{用户运营}{2020.07 - 2023.06}{北京}{
+OEM 渠道广告投放协调、埋点与活动数据监控。
+}
+
+% 核心项目经验
+\sectiontitle{核心项目经验}
+
+\projectentry{会员数据分析与续费策略 \textit{@G-STEPS}}{SQL, 报表与看板}{
+\begin{itemize}[leftmargin=0.8em, itemsep=1pt, parsep=0pt, topsep=0pt]
+    \item \textbf{项目背景}: 定期分析会员课程使用、剩余课时、续费行为与目标达成等，支撑销售复盘与业务调整。
+    \item \textbf{数据分析}: 整合用户行为、消课记录、会员卡与活动数据，计算课耗分档、续费转化率与目标达成等核心指标。
+    \item \textbf{交付物}: 搭建续费预测与重点卡类监控报表，标准化流程提升取数效率。
+    \item \textbf{业务价值}: 支持门店制定续费目标，续费达成率提升约 \textbf{15\%}；报表体系减少团队重复统计成本。
+\end{itemize}
+}
+
+\projectentry{酒店 BD 与销售数据支持 \textit{@美团}}{SQL, 定时任务, 数据看板}{
+\begin{itemize}[leftmargin=0.8em, itemsep=1pt, parsep=0pt, topsep=0pt]
+    \item \textbf{项目背景}: 销售团队需按团队维度制定间夜、竞对价格与库存对比等指标，用于周/双周/月复盘及成员绩效核算与下发。
+    \item \textbf{数据支持}: 支持两湖地区 BD 日/周/月数据处理，计算间夜、库存、价格 beat、loss 率及个人绩效。
+    \item \textbf{工具化}: 搭建多类定时任务与数据看板，保障数据及时触达团队。
+    \item \textbf{业务价值}: 为业务提供及时准确的数据支持，端到端数据处理时间缩短约 \textbf{95\%}。
+\end{itemize}
+}
+
+\projectentry{欧美计划 · OEM 广告投放 \textit{@美团}}{埋点, 数据看板, 跨部门协同}{
+\begin{itemize}[leftmargin=0.8em, itemsep=1pt, parsep=0pt, topsep=0pt]
+    \item \textbf{项目背景}: 将美团各业务广告需求投放到 OPPO 等手机系统内置广告位，触达 OEM 用户。
+    \item \textbf{协同与排期}: 与终端厂商及内部业务沟通，安排各业务供给档期。
+    \item \textbf{效果衡量}: 设计埋点捕捉用户行为以衡量投放效果；搭建看板监控活动数据，异常时协同产研与厂商排查。
+    \item \textbf{业务价值}: 活动在 OPPO 端曝光约 \textbf{3000 万/月}。
+\end{itemize}
+}
+
+% 专业技能
+\sectiontitle{专业技能与能力}
+
+\begin{itemize}[leftmargin=0.8em, itemsep=3pt, parsep=0pt, topsep=0pt]
+    \item \textbf{数据能力}: 熟练使用 SQL 进行数据提取、清洗、转换与分析。
+    \item \textbf{分析与沟通}: 对数据敏感，能拆解复杂问题并提出方案；能与团队及跨部门高效协作，向业务方清晰传达数据结论。
+\end{itemize}
+
+\end{document}
