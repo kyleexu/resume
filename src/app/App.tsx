@@ -133,9 +133,9 @@ export default function App() {
         </button>
       </div>
 
-      {/* Resume */}
+      {/* Resume — 794×1123px ≈ A4 @ 96dpi；打印时用 mm 强制 A4 */}
       <div
-        className="bg-card w-full max-w-[794px] shadow-xl print:shadow-none px-10 pb-6"
+        className="resume-page bg-card w-full max-w-[794px] shadow-xl print:shadow-none px-10 pb-6"
         style={{ fontFamily: "'Inter', 'Noto Sans SC', sans-serif", paddingTop: '54px', minHeight: '1123px' }}
       >
         {/* ── Header ── */}
@@ -266,11 +266,42 @@ export default function App() {
       </p>
 
       <style>{`
+        /* Safari 对 size: A4 支持差，用 210mm 297mm 更稳 */
+        @page {
+          size: 210mm 297mm;
+          margin: 0;
+        }
         @media print {
-          body { background: white; }
+          html, body {
+            width: 210mm;
+            height: 297mm;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: white !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+          }
+          #root {
+            width: 210mm;
+            height: 297mm;
+            margin: 0 !important;
+            padding: 0 !important;
+          }
           .print\\:hidden { display: none !important; }
           .print\\:shadow-none { box-shadow: none !important; }
-          @page { size: A4; margin: 0; }
+          .print\\:bg-white { background: white !important; }
+          .print\\:p-0 { padding: 0 !important; }
+          .print\\:block { display: block !important; }
+          .resume-page {
+            width: 210mm !important;
+            max-width: 210mm !important;
+            min-height: 297mm !important;
+            height: 297mm !important;
+            margin: 0 !important;
+            box-shadow: none !important;
+            overflow: hidden;
+            box-sizing: border-box;
+          }
         }
         [contenteditable]:focus { outline: none; }
       `}</style>
