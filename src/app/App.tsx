@@ -1,8 +1,10 @@
-import React, { useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Printer, Save } from "lucide-react";
 import defaultData from "../data/resume.json";
 
 type ResumeData = typeof defaultData;
+
+const DEFAULT_FILE = "resume.json";
 
 function Editable({
   as: Tag = "span",
@@ -66,16 +68,56 @@ function SectionTitle({ children }: { children: string }) {
 export default function App() {
   const [data, setData] = useState<ResumeData>(defaultData);
   const [saving, setSaving] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [files, setFiles] = useState<string[]>([DEFAULT_FILE]);
+  const [activeFile, setActiveFile] = useState(DEFAULT_FILE);
+  const dataRef = useRef(data);
+  dataRef.current = data;
+  const activeFileRef = useRef(activeFile);
+  activeFileRef.current = activeFile;
 
   const handlePrint = () => window.print();
 
-  const handleSave = async () => {
+  const loadFile = useCallback(async (name: string) => {
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/resume?name=${encodeURIComponent(name)}`);
+      const result = await res.json();
+      if (!res.ok) {
+        alert("加载失败: " + (result.error || res.statusText));
+        return;
+      }
+      setData(result.data as ResumeData);
+      setActiveFile(result.name || name);
+    } catch (e) {
+      alert("加载失败: " + e);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await fetch("/api/resumes");
+        const result = await res.json();
+        if (Array.isArray(result.files) && result.files.length > 0) {
+          setFiles(result.files);
+        }
+      } catch {
+        // keep default list
+      }
+      await loadFile(DEFAULT_FILE);
+    })();
+  }, [loadFile]);
+
+  const handleSave = useCallback(async () => {
     setSaving(true);
     try {
       const res = await fetch("/api/save", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ name: activeFileRef.current, data: dataRef.current }),
       });
       const result = await res.json();
       if (!result.success) alert("保存失败: " + result.error);
@@ -83,10 +125,10 @@ export default function App() {
       alert("保存失败: " + e);
     }
     setSaving(false);
-  };
+  }, []);
 
   // Cmd+S / Ctrl+S 快捷键保存
-  React.useEffect(() => {
+  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "s") {
         e.preventDefault();
@@ -95,7 +137,12 @@ export default function App() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  });
+  }, [handleSave]);
+
+  const handleFileChange = async (name: string) => {
+    if (name === activeFile) return;
+    await loadFile(name);
+  };
 
   const update = (path: string[], value: string) => {
     setData((prev) => {
@@ -116,9 +163,24 @@ export default function App() {
     >
       {/* Toolbar */}
       <div className="flex items-center gap-3 mb-6 print:hidden">
+        <label className="flex items-center gap-2 text-sm text-foreground">
+          <span className="text-muted-foreground whitespace-nowrap">数据文件</span>
+          <select
+            value={activeFile}
+            disabled={loading || saving}
+            onChange={(e) => handleFileChange(e.target.value)}
+            className="px-3 py-2 text-sm rounded-full bg-card text-foreground border border-border hover:border-accent/50 transition-all disabled:opacity-50 min-w-[10rem]"
+          >
+            {files.map((f) => (
+              <option key={f} value={f}>
+                {f}
+              </option>
+            ))}
+          </select>
+        </label>
         <button
           onClick={handleSave}
-          disabled={saving}
+          disabled={saving || loading}
           className="flex items-center gap-2 px-4 py-2 text-sm rounded-full bg-card text-foreground border border-border hover:border-accent/50 transition-all disabled:opacity-50"
         >
           <Save size={14} />
@@ -262,7 +324,7 @@ export default function App() {
       </div>
 
       <p className="mt-6 text-xs text-[#8C8680] print:hidden">
-        A4 格式 · 点击"编辑模式"后可直接点击文字修改内容
+        A4 格式 · 可切换数据文件（默认 resume.json）· 点击文字可直接编辑 · Cmd/Ctrl+S 保存到当前文件
       </p>
 
       <style>{`
