@@ -6,7 +6,7 @@ type ResumeData = {
   title: string;
   email: string;
   phone: string;
-  education: { school: string; major: string; period: string };
+  education: { school: string; major: string; degree: string; period: string };
   jobs: { company: string; dept: string; role: string; period: string }[];
   projects: {
     name: string;
@@ -103,24 +103,24 @@ function ResumeDocument({
       className="resume-page bg-card w-full max-w-[794px] shadow-xl px-10 pb-6"
       style={{ fontFamily: "'Inter', 'Noto Sans SC', sans-serif" }}
     >
-      <div className="pb-1.5 mb-0">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <Editable
-              as="h1"
-              className="text-[28px] font-serif font-bold tracking-tight text-foreground block leading-none"
-              value={data.name}
-              onChange={(v) => update(["name"], v)}
-            />
-            <Editable
-              as="p"
-              className="text-sm text-muted-foreground mt-1 block"
-              value={data.title}
-              onChange={(v) => update(["title"], v)}
-            />
-          </div>
-          <div className="flex flex-col items-end gap-0.5 text-xs text-muted-foreground font-mono">
+      <div className="pb-2 mb-0">
+        <Editable
+          as="h1"
+          className="text-[28px] font-mono font-bold tracking-wide text-foreground block leading-none"
+          value={data.name}
+          onChange={(v) => update(["name"], v)}
+        />
+        <div className="h-px bg-border mt-2 mb-2" />
+        <div className="flex items-center justify-between gap-4 flex-wrap">
+          <Editable
+            as="p"
+            className="text-sm text-muted-foreground shrink-0"
+            value={data.title}
+            onChange={(v) => update(["title"], v)}
+          />
+          <div className="flex flex-wrap items-center justify-end gap-2 text-xs text-muted-foreground font-mono ml-auto">
             <Editable value={data.email} onChange={(v) => update(["email"], v)} />
+            <span className="text-muted-foreground/80">｜</span>
             <Editable value={data.phone} onChange={(v) => update(["phone"], v)} />
           </div>
         </div>
@@ -128,10 +128,12 @@ function ResumeDocument({
 
       <SectionTitle>教育经历</SectionTitle>
       <div className="flex items-baseline justify-between">
-        <div className="flex items-baseline gap-2">
+        <div className="flex items-baseline gap-2 flex-wrap">
           <Editable as="span" className="font-semibold text-sm text-foreground" value={data.education.school} onChange={(v) => update(["education", "school"], v)} />
           <span className="text-muted-foreground text-xs">｜</span>
           <Editable as="span" className="text-xs text-muted-foreground" value={data.education.major} onChange={(v) => update(["education", "major"], v)} />
+          <span className="text-muted-foreground text-xs">｜</span>
+          <Editable as="span" className="text-xs text-muted-foreground" value={data.education.degree ?? ""} onChange={(v) => update(["education", "degree"], v)} />
         </div>
         <Editable as="span" className="text-xs text-muted-foreground font-mono" value={data.education.period} onChange={(v) => update(["education", "period"], v)} />
       </div>
@@ -336,10 +338,10 @@ export default function App() {
 
   return (
     <div
-      className="resume-app min-h-screen bg-[#E8E4DC] flex flex-col items-center py-8 px-3"
+      className="resume-app min-h-screen bg-[#E8E4DC] flex flex-col items-center py-4 px-3"
       style={{ fontFamily: "'Inter', 'Noto Sans SC', sans-serif" }}
     >
-      <div className="flex flex-wrap items-center justify-center gap-2 mb-4 print:hidden w-full">
+      <div className="flex flex-wrap items-center justify-center gap-2 mb-2 print:hidden w-full">
         <select
           value={activeFile}
           disabled={loading || saving || files.length === 0}
@@ -387,7 +389,7 @@ export default function App() {
       <style>{`
         @media screen {
           .resume-page {
-            padding-top: 54px;
+            padding-top: 36px;
             min-height: 1123px;
           }
         }
