@@ -69,7 +69,7 @@ function TechTag({ value, onChange }: { value: string; onChange?: (val: string) 
 
 function SectionTitle({ children }: { children: string }) {
   return (
-    <div className="flex items-center gap-3 mt-3.5 mb-2">
+    <div className="flex items-center gap-3 mt-2.5 mb-2">
       <h2 className="font-serif text-[13px] tracking-[0.18em] uppercase text-accent font-semibold whitespace-nowrap">
         {children}
       </h2>
