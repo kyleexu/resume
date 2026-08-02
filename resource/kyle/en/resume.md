@@ -66,8 +66,7 @@ Hong Kong licensed cryptocurrency exchange. Core contributor to market data, OTC
 
 ## Technical Skills
 
-**Languages:** Java (Primary), Python, SQL
-**Streaming & Messaging:** Flink, Kafka
-**Storage:** Redis, MySQL, DynamoDB
-**Architecture:** Distributed systems, high-concurrency design, state machine modeling
-**DevOps:** Docker, Kubernetes, Prometheus
+**Languages & Frameworks:** Proficient in Java, Spring Boot, MyBatis; familiar with Python and SQL; able to independently design services, integrate APIs, and troubleshoot production issues
+**Trading & Real-Time:** Experience with OTC liquidity, multi-LP quoting, hedge orchestration, and exposure management; familiar with market-data computation and low-latency MQTT push; hands-on with Flink rule engines and stream/batch jobs
+**Middleware & Storage:** Solid with Kafka-driven flows, Redis caching/expiry checks, and MySQL; used DynamoDB, Thrift RPC, and dual-channel WebSocket services in projects
+**Engineering & Architecture:** Familiar with state machines, pipeline orchestration, and checkpoint/resume; focuses on reliability of fund/order paths; basic ops/observability with Docker, Prometheus, and Grafana

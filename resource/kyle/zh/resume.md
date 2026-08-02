@@ -94,10 +94,8 @@ zjxu97@gmail.com | +86 18971672214 | [LinkedIn](https://linkedin.com/in/xu-kyle)
 
 ## 专业技能与能力
 
-**编程与框架**：精通 Java 、熟悉 Python、SQL；熟练使用 Spring Boot、MyBatis 等后端框架
-**中间件与存储**：深度掌握 Flink 实时计算、Kafka 消息队列、Redis 缓存、MySQL 数据库、DynamoDB、Thrift RPC 等
-**架构与运维**：具备微服务架构、高并发系统设计、DDD 领域建模、状态机设计能力；熟悉 Docker、Kubernetes、Prometheus、Grafana 等运维工具
-**实时计算与高并发架构**：深度掌握 Flink 流式计算，擅长设计万级并发、亚秒级延迟的分布式系统，熟悉多级缓存与限流架构
-**复杂业务系统设计**：具备交易、结算、风控等金融系统全流程设计经验，擅长复杂业务抽象与状态机建模，能独立完成 0 到 1 架构设计
-**平台化基础设施**：构建可配置、可复用的规则引擎与任务调度平台，赋能业务快速迭代，任务上线周期从天级缩短至小时级
+**编程与框架**：熟练 Java、Spring Boot、MyBatis；了解 Python、SQL；能独立完成后端服务设计、接口联调与问题排查
+**交易与实时**：具备 OTC 流动性、多 LP 报价、对冲编排与敞口管理经验；熟悉行情计算与 MQTT 低延迟推送；有 Flink 规则引擎与流批任务落地经验
+**中间件与存储**：掌握 Kafka 消息驱动、Redis 缓存与过期校验、MySQL 持久化；项目中使用过 DynamoDB、Thrift RPC、WebSocket 双通道服务
+**工程与架构**：熟悉状态机、Pipeline 编排与断点恢复；关注资金/订单链路可靠性；了解 Docker、Prometheus、Grafana 等基础运维与可观测实践
 
