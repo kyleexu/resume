@@ -41,11 +41,7 @@ export default function savePlugin(): Plugin {
             const files = fs
               .readdirSync(DATA_DIR)
               .filter((f) => /^resume[\w.-]*\.json$/.test(f))
-              .sort((a, b) => {
-                if (a === 'resume.json') return -1;
-                if (b === 'resume.json') return 1;
-                return a.localeCompare(b);
-              });
+              .sort((a, b) => a.localeCompare(b));
             sendJson(res, 200, { files });
           } catch (e) {
             sendJson(res, 500, { error: String(e) });
@@ -56,7 +52,7 @@ export default function savePlugin(): Plugin {
         if (url === '/api/resume' && req.method === 'GET') {
           try {
             const qs = new URL(req.url || '', 'http://localhost').searchParams;
-            const name = qs.get('name') || 'resume.json';
+            const name = qs.get('name') || 'resume_v0.json';
             const filePath = resolveResumeFile(name);
             if (!filePath || !fs.existsSync(filePath)) {
               sendJson(res, 404, { error: `文件不存在: ${name}` });
@@ -76,7 +72,7 @@ export default function savePlugin(): Plugin {
             const parsed = JSON.parse(body);
             const name = typeof parsed.name === 'string' && parsed.data != null
               ? parsed.name
-              : 'resume.json';
+              : 'resume_v0.json';
             const data = parsed.data != null ? parsed.data : parsed;
             const filePath = resolveResumeFile(name);
             if (!filePath) {

@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Printer, Save } from "lucide-react";
-import defaultData from "../data/resume.json";
+import defaultData from "../data/resume_v0.json";
 
 type ResumeData = typeof defaultData;
 
-const DEFAULT_LEFT = "resume.json";
-const DEFAULT_RIGHT = "resume_cursor.json";
+const DEFAULT_LEFT = "resume_v0.json";
+const DEFAULT_RIGHT = "resume_v3.json";
 
 function Editable({
   as: Tag = "span",
