@@ -215,10 +215,10 @@ function ResumeDocument({
       <SectionTitle>专业技能</SectionTitle>
       <div className="space-y-1.5 text-xs">
         {data.skills.map(([title, desc], si) => (
-          <div key={si} className="flex gap-0 items-start">
+          <div key={si} className="text-foreground leading-relaxed">
             <Editable
               as="span"
-              className="font-semibold text-foreground w-28 shrink-0 pt-0.5"
+              className="font-semibold"
               value={title + "："}
               onChange={(val) => {
                 setData((prev) => {
@@ -229,21 +229,18 @@ function ResumeDocument({
                 });
               }}
             />
-            <div className="flex-1">
-              <Editable
-                as="span"
-                className="text-foreground leading-relaxed"
-                value={desc}
-                onChange={(val) => {
-                  setData((prev) => {
-                    if (!prev) return prev;
-                    const next = JSON.parse(JSON.stringify(prev));
-                    next.skills[si][1] = val;
-                    return next;
-                  });
-                }}
-              />
-            </div>
+            <Editable
+              as="span"
+              value={desc}
+              onChange={(val) => {
+                setData((prev) => {
+                  if (!prev) return prev;
+                  const next = JSON.parse(JSON.stringify(prev));
+                  next.skills[si][1] = val;
+                  return next;
+                });
+              }}
+            />
           </div>
         ))}
       </div>
