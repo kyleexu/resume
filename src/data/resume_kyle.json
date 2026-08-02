@@ -63,7 +63,8 @@
         "Spring Boot",
         "Kafka",
         "WebSocket",
-        "Redis"
+        "Redis",
+        "GRPC"
       ],
       "description": "概要：构建 Crypto 和 Fiat 流动性交易系统，支持客户与多 LP 进行兑换，覆盖询价报价、订单成交、内外部对冲及敞口管理全链路。",
       "items": [
@@ -104,7 +105,7 @@
         "DynamoDB",
         "WebSocket",
         "MQTT",
-        "Thrift"
+        "GRPC\n"
       ],
       "description": "概要：构建统一行情数据平台，整合内部撮合引擎与外部交易所行情，为交易、风控和前端提供实时数据服务。",
       "items": [
@@ -136,7 +137,7 @@
         "Kafka",
         "Redis",
         "MySQL",
-        "REST API"
+        "REST"
       ],
       "description": "概要：基于 Flink 构建可配置规则引擎，支持流批一体任务与动态规则管理，覆盖风控、KYC、持续尽调等业务场景。",
       "items": [
@@ -162,11 +163,11 @@
   "skills": [
     [
       "编程与框架",
-      "精通 Java、熟悉 Python、SQL；熟练使用 Spring Boot、MyBatis 等后端框架。"
+      "熟练使用 Java、熟悉 Python、SQL；熟练使用 Spring Boot、MyBatis 等后端框架。"
     ],
     [
       "中间件与存储",
-      "深度掌握 Flink 实时计算、Kafka 消息队列、Redis 缓存、MySQL、DynamoDB、Thrift RPC 等。"
+      "深度掌握 Flink 实时计算、Kafka 消息队列、Redis 缓存、MySQL、GRPC 等。"
     ],
     [
       "实时计算",
@@ -174,7 +175,7 @@
     ],
     [
       "架构与运维",
-      "熟悉微服务架构、DDD 领域建模、状态机设计；熟悉 Docker、Kubernetes、Prometheus、Grafana。"
+      "熟悉微服务架构、状态机设计；熟悉 Docker、Kubernetes、Prometheus、Grafana。"
     ]
   ]
 }
