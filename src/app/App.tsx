@@ -1,11 +1,23 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Printer, Save } from "lucide-react";
-import defaultData from "../data/resume_v0.json";
 
-type ResumeData = typeof defaultData;
-
-const DEFAULT_LEFT = "resume_v0.json";
-const DEFAULT_RIGHT = "resume_v3.json";
+type ResumeData = {
+  name: string;
+  title: string;
+  email: string;
+  phone: string;
+  education: { school: string; major: string; period: string };
+  jobs: { company: string; dept: string; role: string; period: string }[];
+  projects: {
+    name: string;
+    company: string;
+    period: string;
+    tags: string[];
+    description: string;
+    items: [string, string][];
+  }[];
+  skills: [string, string][];
+};
 
 function Editable({
   as: Tag = "span",
@@ -71,10 +83,11 @@ function ResumeDocument({
   setData,
 }: {
   data: ResumeData;
-  setData: React.Dispatch<React.SetStateAction<ResumeData>>;
+  setData: React.Dispatch<React.SetStateAction<ResumeData | null>>;
 }) {
   const update = (path: string[], value: string) => {
     setData((prev) => {
+      if (!prev) return prev;
       const next = JSON.parse(JSON.stringify(prev));
       let obj: any = next;
       for (let i = 0; i < path.length - 1; i++) {
@@ -149,6 +162,7 @@ function ResumeDocument({
                     value={t}
                     onChange={(v) => {
                       setData((prev) => {
+                        if (!prev) return prev;
                         const next = JSON.parse(JSON.stringify(prev));
                         next.projects[pi].tags[ti] = v;
                         return next;
@@ -171,6 +185,7 @@ function ResumeDocument({
                       value={k + "："}
                       onChange={(val) => {
                         setData((prev) => {
+                          if (!prev) return prev;
                           const next = JSON.parse(JSON.stringify(prev));
                           next.projects[pi].items[ii][0] = val.replace(/：$/, "");
                           return next;
@@ -182,6 +197,7 @@ function ResumeDocument({
                       value={v}
                       onChange={(val) => {
                         setData((prev) => {
+                          if (!prev) return prev;
                           const next = JSON.parse(JSON.stringify(prev));
                           next.projects[pi].items[ii][1] = val;
                           return next;
@@ -206,6 +222,7 @@ function ResumeDocument({
               value={title + "："}
               onChange={(val) => {
                 setData((prev) => {
+                  if (!prev) return prev;
                   const next = JSON.parse(JSON.stringify(prev));
                   next.skills[si][0] = val.replace(/：$/, "");
                   return next;
@@ -219,6 +236,7 @@ function ResumeDocument({
                 value={desc}
                 onChange={(val) => {
                   setData((prev) => {
+                    if (!prev) return prev;
                     const next = JSON.parse(JSON.stringify(prev));
                     next.skills[si][1] = val;
                     return next;
@@ -233,23 +251,10 @@ function ResumeDocument({
   );
 }
 
-function ResumePane({
-  side,
-  files,
-  initialFile,
-  printActive,
-  onPrint,
-  onFocusPane,
-}: {
-  side: "left" | "right";
-  files: string[];
-  initialFile: string;
-  printActive: boolean;
-  onPrint: () => void;
-  onFocusPane: () => void;
-}) {
-  const [data, setData] = useState<ResumeData>(defaultData);
-  const [activeFile, setActiveFile] = useState(initialFile);
+export default function App() {
+  const [files, setFiles] = useState<string[]>([]);
+  const [activeFile, setActiveFile] = useState<string>("");
+  const [data, setData] = useState<ResumeData | null>(null);
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
   const dataRef = useRef(data);
@@ -276,17 +281,38 @@ function ResumePane({
   }, []);
 
   useEffect(() => {
-    loadFile(initialFile);
-  }, [initialFile, loadFile]);
+    (async () => {
+      setLoading(true);
+      try {
+        const res = await fetch("/api/resumes");
+        const result = await res.json();
+        const list: string[] = Array.isArray(result.files) ? result.files : [];
+        setFiles(list);
+        if (list.length === 0) {
+          setData(null);
+          setActiveFile("");
+          setLoading(false);
+          alert("未找到 resume_*.json，请在 src/data/ 下添加简历文件");
+          return;
+        }
+        await loadFile(result.default || list[0]);
+      } catch (e) {
+        alert(`扫描简历文件失败: ` + e);
+        setLoading(false);
+      }
+    })();
+  }, [loadFile]);
 
   const handleSave = useCallback(async () => {
     const name = activeFileRef.current;
+    const current = dataRef.current;
+    if (!name || !current) return;
     setSaving(true);
     try {
       const res = await fetch("/api/save", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, data: dataRef.current }),
+        body: JSON.stringify({ name, data: current }),
       });
       const result = await res.json();
       if (!result.success) alert(`[${name}] 保存失败: ` + result.error);
@@ -297,46 +323,56 @@ function ResumePane({
   }, []);
 
   useEffect(() => {
-    const onSave = () => handleSave();
-    const el = document.querySelector(`[data-pane="${side}"]`);
-    el?.addEventListener("resume-save", onSave);
-    return () => el?.removeEventListener("resume-save", onSave);
-  }, [handleSave, side]);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "s") {
+        e.preventDefault();
+        handleSave();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [handleSave]);
+
+  const handlePrint = () => {
+    setTimeout(() => window.print(), 50);
+  };
 
   return (
     <div
-      data-pane={side}
-      tabIndex={-1}
-      onFocusCapture={onFocusPane}
-      onMouseDown={onFocusPane}
-      className={`resume-pane flex flex-col items-center min-w-0 flex-1 outline-none ${printActive ? "print-active" : "print-inactive"}`}
+      className="resume-app min-h-screen bg-[#E8E4DC] flex flex-col items-center py-8 px-3"
+      style={{ fontFamily: "'Inter', 'Noto Sans SC', sans-serif" }}
     >
       <div className="flex flex-wrap items-center justify-center gap-2 mb-4 print:hidden w-full">
         <select
           value={activeFile}
-          disabled={loading || saving}
+          disabled={loading || saving || files.length === 0}
           onChange={(e) => loadFile(e.target.value)}
           className="px-3 py-2 text-sm rounded-full bg-card text-foreground border border-border hover:border-accent/50 transition-all disabled:opacity-50 min-w-[12rem] font-mono"
-          aria-label={activeFile}
-          title={activeFile}
+          aria-label="选择简历文件"
+          title={activeFile || "选择简历文件"}
         >
-          {files.map((f) => (
-            <option key={f} value={f}>
-              {f}
-            </option>
-          ))}
+          {files.length === 0 ? (
+            <option value="">无 resume_*.json</option>
+          ) : (
+            files.map((f) => (
+              <option key={f} value={f}>
+                {f}
+              </option>
+            ))
+          )}
         </select>
         <button
           onClick={handleSave}
-          disabled={saving || loading}
+          disabled={saving || loading || !data || !activeFile}
           className="flex items-center gap-2 px-4 py-2 text-sm rounded-full bg-card text-foreground border border-border hover:border-accent/50 transition-all disabled:opacity-50"
         >
           <Save size={14} />
           {saving ? "保存中..." : "保存"}
         </button>
         <button
-          onClick={onPrint}
-          className="flex items-center gap-2 px-4 py-2 text-sm rounded-full bg-card text-foreground border border-border hover:border-accent/50 transition-all"
+          onClick={handlePrint}
+          disabled={!data}
+          className="flex items-center gap-2 px-4 py-2 text-sm rounded-full bg-card text-foreground border border-border hover:border-accent/50 transition-all disabled:opacity-50"
         >
           <Printer size={14} />
           打印
@@ -345,96 +381,13 @@ function ResumePane({
 
       {loading ? (
         <div className="text-sm text-muted-foreground py-20 print:hidden">加载中…</div>
-      ) : (
+      ) : data ? (
         <ResumeDocument data={data} setData={setData} />
-      )}
-    </div>
-  );
-}
-
-export default function App() {
-  const [files, setFiles] = useState<string[]>([]);
-  const [leftFile, setLeftFile] = useState(DEFAULT_LEFT);
-  const [rightFile, setRightFile] = useState(DEFAULT_RIGHT);
-  const [ready, setReady] = useState(false);
-  const [printSide, setPrintSide] = useState<"left" | "right" | null>(null);
-  const focusedSide = useRef<"left" | "right">("left");
-
-  useEffect(() => {
-    (async () => {
-      let list = [DEFAULT_LEFT];
-      try {
-        const res = await fetch("/api/resumes");
-        const result = await res.json();
-        if (Array.isArray(result.files) && result.files.length > 0) {
-          list = result.files;
-        }
-      } catch {
-        // keep defaults
-      }
-      setFiles(list);
-      setLeftFile(list.includes(DEFAULT_LEFT) ? DEFAULT_LEFT : list[0]);
-      setRightFile(
-        list.includes(DEFAULT_RIGHT)
-          ? DEFAULT_RIGHT
-          : list.find((f) => f !== DEFAULT_LEFT) || list[0]
-      );
-      setReady(true);
-    })();
-  }, []);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === "s") {
-        e.preventDefault();
-        document
-          .querySelector(`[data-pane="${focusedSide.current}"]`)
-          ?.dispatchEvent(new Event("resume-save"));
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
-
-  const handlePrint = (side: "left" | "right") => {
-    setPrintSide(side);
-    // 等 React 把 print-active 画上再打印，避免 Safari 按旧 DOM 分页
-    setTimeout(() => {
-      window.print();
-      setPrintSide(null);
-    }, 100);
-  };
-
-  return (
-    <div
-      className="resume-app min-h-screen bg-[#E8E4DC] flex flex-col items-stretch py-8 px-3"
-      style={{ fontFamily: "'Inter', 'Noto Sans SC', sans-serif" }}
-    >
-      {ready ? (
-        <div className="resume-compare flex flex-col lg:flex-row gap-6 lg:gap-4 items-start justify-center w-full max-w-[1680px] mx-auto">
-          <ResumePane
-            side="left"
-            files={files}
-            initialFile={leftFile}
-            printActive={printSide === "left"}
-            onPrint={() => handlePrint("left")}
-            onFocusPane={() => { focusedSide.current = "left"; }}
-          />
-          <ResumePane
-            side="right"
-            files={files}
-            initialFile={rightFile}
-            printActive={printSide === "right"}
-            onPrint={() => handlePrint("right")}
-            onFocusPane={() => { focusedSide.current = "right"; }}
-          />
-        </div>
       ) : (
-        <div className="text-center text-sm text-muted-foreground py-20 print:hidden">加载中…</div>
+        <div className="text-sm text-muted-foreground py-20 print:hidden">暂无简历数据</div>
       )}
 
       <style>{`
-        /* 屏幕预览：模拟 A4 高度；打印时绝不用固定高度 */
         @media screen {
           .resume-page {
             padding-top: 54px;
@@ -464,26 +417,6 @@ export default function App() {
             display: block !important;
           }
           .print\\:hidden { display: none !important; }
-          .print-inactive {
-            display: none !important;
-            height: 0 !important;
-            overflow: hidden !important;
-            visibility: hidden !important;
-          }
-          .resume-compare {
-            display: block !important;
-            max-width: none !important;
-            width: auto !important;
-            margin: 0 !important;
-            gap: 0 !important;
-          }
-          .print-active {
-            display: block !important;
-            width: auto !important;
-            margin: 0 !important;
-            padding: 0 !important;
-            min-height: 0 !important;
-          }
           .resume-page {
             width: 210mm !important;
             max-width: 210mm !important;
