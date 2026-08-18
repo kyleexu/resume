@@ -1,6 +1,25 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Printer, Save } from "lucide-react";
 
+const THEME_STORAGE_KEY = "resume-theme";
+const THEMES = [
+  { id: "warm", label: "暖金", swatch: "#B08B57" },
+  { id: "navy", label: "藏蓝", swatch: "#2C4A7C" },
+  { id: "forest", label: "松绿", swatch: "#3D6B4F" },
+  { id: "slate", label: "石墨", swatch: "#3F3F46" },
+  { id: "burgundy", label: "酒红", swatch: "#8B3A42" },
+  { id: "teal", label: "青墨", swatch: "#2A6F6A" },
+] as const;
+type ThemeId = (typeof THEMES)[number]["id"];
+
+function isThemeId(value: string | null): value is ThemeId {
+  return THEMES.some((t) => t.id === value);
+}
+
+function applyTheme(id: ThemeId) {
+  document.documentElement.setAttribute("data-theme", id);
+}
+
 type ResumeData = {
   name: string;
   title: string;
@@ -41,7 +60,7 @@ function Editable({
           onChange(ref.current.innerText);
         }
       }}
-      className={`outline-none focus:bg-amber-50/70 focus:ring-1 focus:ring-accent/40 rounded-sm transition-colors cursor-text ${className}`}
+      className={`outline-none focus:bg-focus focus:ring-1 focus:ring-accent/40 rounded-sm transition-colors cursor-text ${className}`}
     >
       {value}
     </Tag>
@@ -60,7 +79,7 @@ function TechTag({ value, onChange }: { value: string; onChange?: (val: string) 
           onChange(ref.current.innerText);
         }
       }}
-      className="inline-block font-mono text-[10px] tracking-wide px-1.5 py-0.5 bg-secondary text-muted-foreground rounded-sm mr-1 mb-1 leading-tight outline-none focus:bg-amber-50/70 focus:ring-1 focus:ring-accent/40 transition-colors cursor-text"
+      className="inline-block font-mono text-[10px] tracking-wide px-1.5 py-0.5 bg-secondary text-muted-foreground rounded-sm mr-1 mb-1 leading-tight outline-none focus:bg-focus focus:ring-1 focus:ring-accent/40 transition-colors cursor-text"
     >
       {value}
     </span>
@@ -256,6 +275,12 @@ export default function App() {
   const [data, setData] = useState<ResumeData | null>(null);
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [theme, setTheme] = useState<ThemeId>(() => {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    const next = isThemeId(saved) ? saved : "warm";
+    applyTheme(next);
+    return next;
+  });
   const dataRef = useRef(data);
   dataRef.current = data;
   const activeFileRef = useRef(activeFile);
@@ -302,6 +327,12 @@ export default function App() {
     })();
   }, [loadFile]);
 
+  const handleThemeChange = (id: ThemeId) => {
+    setTheme(id);
+    applyTheme(id);
+    localStorage.setItem(THEME_STORAGE_KEY, id);
+  };
+
   const handleSave = useCallback(async () => {
     const name = activeFileRef.current;
     const current = dataRef.current;
@@ -338,7 +369,7 @@ export default function App() {
 
   return (
     <div
-      className="resume-app min-h-screen bg-[#E8E4DC] flex flex-col items-center py-4 px-3"
+      className="resume-app min-h-screen bg-canvas flex flex-col items-center py-4 px-3"
       style={{ fontFamily: "'Inter', 'Noto Sans SC', sans-serif" }}
     >
       <div className="flex flex-wrap items-center justify-center gap-2 mb-2 print:hidden w-full">
@@ -360,6 +391,29 @@ export default function App() {
             ))
           )}
         </select>
+        <div
+          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-card border border-border"
+          role="radiogroup"
+          aria-label="配色方案"
+        >
+          {THEMES.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="radio"
+              aria-checked={theme === t.id}
+              title={t.label}
+              aria-label={t.label}
+              onClick={() => handleThemeChange(t.id)}
+              className={`size-5 rounded-full border transition-transform ${
+                theme === t.id
+                  ? "border-transparent ring-2 ring-offset-1 ring-accent scale-110"
+                  : "border-black/15 hover:scale-110"
+              }`}
+              style={{ backgroundColor: t.swatch }}
+            />
+          ))}
+        </div>
         <button
           onClick={handleSave}
           disabled={saving || loading || !data || !activeFile}
