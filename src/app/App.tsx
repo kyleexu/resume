@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Printer, Save } from "lucide-react";
+import { Plus, Printer, Save } from "lucide-react";
 
 const THEME_STORAGE_KEY = "resume-theme";
 const THEMES = [
@@ -333,6 +333,36 @@ export default function App() {
     localStorage.setItem(THEME_STORAGE_KEY, id);
   };
 
+  const handleCreate = useCallback(async () => {
+    const input = window.prompt("新简历文件名（将保存为 resume_xxx.json）", "untitled");
+    if (input == null) return;
+    const name = input.trim();
+    if (!name) {
+      alert("文件名不能为空");
+      return;
+    }
+    setSaving(true);
+    try {
+      const res = await fetch("/api/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name }),
+      });
+      const result = await res.json();
+      if (!result.success) {
+        alert("创建失败: " + (result.error || res.statusText));
+        return;
+      }
+      const created: string = result.name;
+      setFiles((prev) => [...prev, created].sort((a, b) => a.localeCompare(b)));
+      await loadFile(created);
+    } catch (e) {
+      alert("创建失败: " + e);
+    } finally {
+      setSaving(false);
+    }
+  }, [loadFile]);
+
   const handleSave = useCallback(async () => {
     const name = activeFileRef.current;
     const current = dataRef.current;
@@ -391,6 +421,14 @@ export default function App() {
             ))
           )}
         </select>
+        <button
+          onClick={handleCreate}
+          disabled={saving || loading}
+          className="flex items-center gap-2 px-4 py-2 text-sm rounded-full bg-card text-foreground border border-border hover:border-accent/50 transition-all disabled:opacity-50"
+        >
+          <Plus size={14} />
+          新建
+        </button>
         <div
           className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-card border border-border"
           role="radiogroup"

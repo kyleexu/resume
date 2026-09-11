@@ -1,0 +1,43 @@
+{
+  "name": "姓名",
+  "title": "职位",
+  "email": "email@example.com",
+  "phone": "",
+  "education": {
+    "school": "学校",
+    "major": "专业",
+    "degree": "学位",
+    "period": ""
+  },
+  "jobs": [
+    {
+      "company": "公司",
+      "dept": "部门",
+      "role": "职位",
+      "period": ""
+    }
+  ],
+  "projects": [
+    {
+      "name": "项目名称",
+      "company": "@公司",
+      "period": "",
+      "tags": [
+        "Tag"
+      ],
+      "description": "项目描述",
+      "items": [
+        [
+          "要点",
+          "说明"
+        ]
+      ]
+    }
+  ],
+  "skills": [
+    [
+      "技能",
+      "描述"
+    ]
+  ]
+}
